@@ -4,37 +4,279 @@
 {% block meta_description %}{{ post.meta_description }}{% endblock %}
 
 {% block content %}
-    <article class="post-detail">
-        {% if post.featured_image %}
-            <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" style="max-width: 100%; border-radius: 16px;">
-        {% endif %}
+<article class="post-page-detail mt-12 mb-12">
+    <div class="post-header-container mx-auto max-w-4xl text-center mb-12">
+        <div class="post-meta-top mb-4 flex justify-center items-center gap-4 text-sm font-bold uppercase tracking-widest text-muted">
+            <a href="{% url 'category_posts' post.category.slug %}" class="post-category-link">{{ post.category.name }}</a>
+            <span class="dot">•</span>
+            <span>{{ post.publish_date|date:"F j, Y" }}</span>
+        </div>
+        <h1 class="post-main-title tracking-tighter">{{ post.title }}</h1>
+        <p class="post-main-excerpt mt-4">{{ post.excerpt }}</p>
+    </div>
 
-        <h1>{{ post.title }}</h1>
-        <div class="post-meta">
-            <span>Category: <a href="/category/{{ post.category.slug }}/">{{ post.category.name }}</a></span>
-            | <span>Published: {{ post.publish_date|date:"F j, Y" }}</span>
-            | <span>Views: {{ post.views_count }}</span>
+    {% if post.featured_image %}
+        <div class="post-hero-image-wrapper mb-12">
+            <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" class="post-hero-img" loading="lazy">
+        </div>
+    {% endif %}
+
+    <div class="post-body-layout flex flex-col md:flex-row gap-12 mx-auto max-w-6xl">
+        <div class="post-content-column flex-1">
+            <div class="post-content-body rich-text">
+                {{ post.content_html|safe }}
+            </div>
+
+            <div class="post-tags mt-12 pt-8 border-t flex flex-wrap gap-2">
+                {% for tag in post.tags.all %}
+                    <a href="{% url 'tag_posts' tag.slug %}" class="post-tag">#{{ tag.name }}</a>
+                {% endfor %}
+            </div>
         </div>
 
-        <div class="tags">
-            {% for tag in post.tags.all %}
-                <a href="/tag/{{ tag.slug }}/" class="tag">#{{ tag.name }}</a>
-            {% endfor %}
-        </div>
-
-        <div class="content">
-            {{ post.content_html|safe }}
-        </div>
-    </article>
-
-    <section class="related-posts">
-        <h2>Related Posts</h2>
-        <div class="post-grid">
-            {% for related in related_posts %}
-                <div class="post-card">
-                    <a href="/post/{{ related.slug }}/">{{ related.title }}</a>
+        <aside class="post-sidebar w-full md:w-80">
+            <div class="sidebar-widget mb-12">
+                <h4 class="sidebar-title mb-6">Popular Inspiration</h4>
+                <div class="sidebar-posts flex flex-col gap-6">
+                    {% for popular in popular_posts|slice:":3" %}
+                        <a href="{% url 'post_detail' popular.slug %}" class="sidebar-post-item flex gap-4">
+                            <div class="sidebar-post-img-wrapper">
+                                {% if popular.featured_image %}
+                                    <img src="{{ popular.featured_image.url }}" alt="{{ popular.title }}" loading="lazy">
+                                {% endif %}
+                            </div>
+                            <div class="sidebar-post-info">
+                                <h5 class="sidebar-post-title">{{ popular.title|truncatewords:8 }}</h5>
+                                <span class="sidebar-post-date">{{ popular.publish_date|date:"M d" }}</span>
+                            </div>
+                        </a>
+                    {% endfor %}
                 </div>
+            </div>
+
+            <div class="sidebar-widget sticky-sidebar">
+                <div class="newsletter-card p-6 rounded-3xl bg-secondary text-center">
+                    <h4 class="mb-2">Get Fresh Ideas</h4>
+                    <p class="text-sm text-muted mb-4">Daily inspiration sent directly to your inbox.</p>
+                    <input type="email" placeholder="Email address" class="sidebar-newsletter-input mb-2">
+                    <button class="sidebar-newsletter-btn w-full">Join Now</button>
+                </div>
+            </div>
+        </aside>
+    </div>
+</article>
+
+<section class="related-section py-12 border-t mt-12 bg-secondary">
+    <div class="container">
+        <h2 class="text-center mb-12 tracking-tighter">You might also like</h2>
+        <div class="grid grid-cols-1 grid-cols-sm-2 grid-cols-md-3 grid-cols-lg-4 gap-8">
+            {% for related in related_posts|slice:":4" %}
+                {% include "components/post_card.html" with post=related %}
             {% endfor %}
         </div>
-    </section>
+    </div>
+</section>
+
+<style>
+    .post-page-detail {
+        margin-top: 4rem;
+    }
+
+    .max-w-4xl { max-width: 896px; }
+    .max-w-6xl { max-width: 1152px; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+
+    .post-category-link {
+        color: var(--primary-color);
+        transition: opacity 0.2s;
+    }
+
+    .post-category-link:hover {
+        opacity: 0.8;
+    }
+
+    .post-main-title {
+        font-size: 4.5rem;
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: -4px;
+        margin: 0;
+    }
+
+    .post-main-excerpt {
+        font-size: 1.25rem;
+        font-weight: 500;
+        color: var(--muted-text-color);
+        line-height: 1.6;
+    }
+
+    .post-hero-image-wrapper {
+        border-radius: 48px;
+        overflow: hidden;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        background-color: var(--secondary-background);
+        aspect-ratio: 21 / 9;
+    }
+
+    .post-hero-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Rich Text Styles */
+    .rich-text {
+        font-size: 1.15rem;
+        line-height: 1.8;
+        color: #333;
+    }
+
+    .rich-text h2 {
+        font-size: 2.25rem;
+        margin-top: 3rem;
+        margin-bottom: 1.5rem;
+        letter-spacing: -1px;
+    }
+
+    .rich-text h3 {
+        font-size: 1.75rem;
+        margin-top: 2.5rem;
+        margin-bottom: 1rem;
+        letter-spacing: -0.5px;
+    }
+
+    .rich-text p {
+        margin-bottom: 1.5rem;
+    }
+
+    .rich-text ul, .rich-text ol {
+        margin-bottom: 1.5rem;
+        padding-left: 1.5rem;
+    }
+
+    .rich-text li {
+        margin-bottom: 0.5rem;
+    }
+
+    .rich-text blockquote {
+        border-left: 6px solid var(--primary-color);
+        padding: 1.5rem 2rem;
+        background-color: var(--secondary-background);
+        font-size: 1.5rem;
+        font-weight: 600;
+        font-style: italic;
+        margin: 3rem 0;
+        border-radius: 0 24px 24px 0;
+    }
+
+    .rich-text img {
+        border-radius: 24px;
+        margin: 3rem 0;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+    .post-tag {
+        background-color: white;
+        border: 1px solid var(--border-color);
+        color: var(--muted-text-color);
+        padding: 8px 16px;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-weight: 700;
+    }
+
+    .post-tag:hover {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+
+    /* Sidebar Styles */
+    .sidebar-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        text-transform: uppercase;
+        color: var(--text-color);
+    }
+
+    .sidebar-post-item {
+        transition: transform 0.2s ease;
+    }
+
+    .sidebar-post-item:hover {
+        transform: translateX(4px);
+    }
+
+    .sidebar-post-img-wrapper {
+        width: 80px;
+        height: 80px;
+        border-radius: 16px;
+        overflow: hidden;
+        flex-shrink: 0;
+        background-color: var(--secondary-background);
+    }
+
+    .sidebar-post-img-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .sidebar-post-title {
+        font-size: 1rem;
+        font-weight: 800;
+        line-height: 1.3;
+        margin-bottom: 0.25rem;
+        letter-spacing: -0.2px;
+    }
+
+    .sidebar-post-date {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--muted-text-color);
+        text-transform: uppercase;
+    }
+
+    .newsletter-card {
+        background-color: var(--secondary-background);
+        border: 1px solid var(--border-color);
+    }
+
+    .sidebar-newsletter-input {
+        width: 100%;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px solid #ddd;
+        outline: none;
+    }
+
+    .sidebar-newsletter-btn {
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 12px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .bg-secondary {
+        background-color: var(--secondary-background);
+    }
+
+    .sticky-sidebar {
+        position: sticky;
+        top: 100px;
+    }
+
+    @media (max-width: 1024px) {
+        .post-main-title { font-size: 3.5rem; letter-spacing: -2px; }
+    }
+
+    @media (max-width: 768px) {
+        .post-main-title { font-size: 2.5rem; letter-spacing: -1px; }
+        .post-hero-image-wrapper { aspect-ratio: 16 / 9; border-radius: 24px; }
+        .post-content-column { padding-bottom: 4rem; }
+    }
+</style>
 {% endblock %}

@@ -1,0 +1,52 @@
+{% if is_paginated or page_obj.has_other_pages %}
+    <nav class="pagination-nav flex items-center justify-center mt-4">
+        {% if page_obj.has_previous %}
+            <a href="?{% if query %}q={{ query }}&{% endif %}page={{ page_obj.previous_page_number }}" class="pagination-link prev">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                <span>Previous</span>
+            </a>
+        {% endif %}
+
+        <span class="pagination-current">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?{% if query %}q={{ query }}&{% endif %}page={{ page_obj.next_page_number }}" class="pagination-link next">
+                <span>Next</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </a>
+        {% endif %}
+    </nav>
+{% endif %}
+
+<style>
+    .pagination-nav {
+        gap: 1.5rem;
+        margin-top: 4rem;
+        border-top: 1px solid var(--border-color);
+        padding-top: 2rem;
+    }
+
+    .pagination-link {
+        display: flex;
+        items-center: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        color: var(--text-color);
+        padding: 0.5rem 1rem;
+        border-radius: 24px;
+        transition: background-color 0.2s;
+    }
+
+    .pagination-link:hover {
+        background-color: var(--border-color);
+        opacity: 1;
+    }
+
+    .pagination-current {
+        font-size: 0.9rem;
+        color: var(--muted-text-color);
+        font-weight: 500;
+    }
+</style>
