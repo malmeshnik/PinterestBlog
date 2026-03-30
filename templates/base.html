@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}{{ site_settings.site_name }}{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}{% endblock %}">
+    <style>
+        :root {
+            --primary-color: {{ site_settings.primary_color|default:"#E60023" }};
+            --secondary-color: {{ site_settings.secondary_color|default:"#000000" }};
+            --font-family: {{ site_settings.font_family|default:"Arial, sans-serif" }};
+        }
+        body { font-family: var(--font-family); margin: 0; padding: 0; }
+        header { background: #fff; padding: 20px; border-bottom: 1px solid #ddd; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+        /* Pinterest-style masonry grid (simplified) */
+        .post-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            grid-gap: 20px;
+        }
+        .post-card {
+            border-radius: 16px;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .post-card img { width: 100%; display: block; }
+        .post-card .content { padding: 15px; }
+
+        .seo-score-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #fff;
+        }
+        .score-high { background-color: green; }
+        .score-mid { background-color: orange; }
+        .score-low { background-color: red; }
+    </style>
+
+    {% if ga_tracking_id %}
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_tracking_id }}"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', '{{ ga_tracking_id }}');
+    </script>
+    {% endif %}
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>{{ site_settings.site_name }}</h1>
+            <nav>
+                <a href="{% url 'homepage' %}">Home</a>
+                <form action="{% url 'search' %}" method="get" style="display:inline;">
+                    <input type="text" name="q" placeholder="Search...">
+                    <button type="submit">Search</button>
+                </form>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
