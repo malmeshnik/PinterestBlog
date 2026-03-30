@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+    {% for section in sections %}
+        {% if section.name == 'latest' %}
+            <h2>Latest Posts</h2>
+            <div class="post-grid">
+                {% for post in latest_posts %}
+                    <div class="post-card">
+                        {% if post.featured_image %}
+                            <img src="{{ post.featured_image.url }}" alt="{{ post.title }}">
+                        {% endif %}
+                        <div class="content">
+                            <h3><a href="{% url 'post_detail' post.slug %}">{{ post.title }}</a></h3>
+                            <p>{{ post.excerpt|truncatewords:20 }}</p>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p>No posts found.</p>
+                {% endfor %}
+            </div>
+        {% elif section.name == 'popular' and site_settings.show_popular_posts %}
+            <h2>Popular Posts</h2>
+            <div class="post-grid">
+                {% for post in popular_posts %}
+                    <div class="post-card">
+                        <div class="content">
+                            <h3><a href="{% url 'post_detail' post.slug %}">{{ post.title }}</a></h3>
+                            <p>{{ post.views_count }} views</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% elif section.name == 'featured' and site_settings.show_featured_posts %}
+            <h2>Featured Posts</h2>
+            <div class="post-grid">
+                {% for post in featured_posts %}
+                    <div class="post-card">
+                        <div class="content">
+                            <h3><a href="{% url 'post_detail' post.slug %}">{{ post.title }}</a></h3>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% empty %}
+        <h2>Latest Posts</h2>
+        <div class="post-grid">
+            {% for post in latest_posts %}
+                <div class="post-card">
+                    <div class="content">
+                        <h3><a href="{% url 'post_detail' post.slug %}">{{ post.title }}</a></h3>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endfor %}
+{% endblock %}
