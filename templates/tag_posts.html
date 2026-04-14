@@ -1,29 +1,71 @@
 {% extends "base.html" %}
 
-{% block title %}Tag: {{ tag.name }} | {{ site_settings.site_name }}{% endblock %}
+{% block title %}Tag: #{{ tag.name }} | {{ site_settings.site_name }}{% endblock %}
 
 {% block content %}
-    <h1>Tag: #{{ tag.name }}</h1>
-    <div class="post-grid">
-        {% for post in posts %}
-            <div class="post-card">
-                <h3><a href="/post/{{ post.slug }}/">{{ post.title }}</a></h3>
-                <p>{{ post.excerpt|truncatewords:20 }}</p>
-            </div>
-        {% empty %}
-            <p>No posts tagged with #{{ tag.name }}.</p>
-        {% endfor %}
+<header class="listing-header text-center py-12 mb-8">
+    <div class="header-content mx-auto">
+        <span class="listing-subtitle uppercase tracking-widest mb-2">Explore Tag</span>
+        <h1 class="listing-title tracking-tighter">#{{ tag.name }}</h1>
+        <p class="listing-description mt-4">Browse all ideas tagged with this keyword.</p>
     </div>
+</header>
 
-    {% if is_paginated %}
-        <div class="pagination">
-            {% if page_obj.has_previous %}
-                <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
-            {% endif %}
-            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-            {% if page_obj.has_next %}
-                <a href="?page={{ page_obj.next_page_number }}">Next</a>
-            {% endif %}
+<div class="grid grid-cols-1 grid-cols-sm-2 grid-cols-md-3 grid-cols-lg-4 gap-8">
+    {% for post in posts %}
+        {% include "components/post_card.html" with post=post %}
+    {% empty %}
+        <div class="empty-state text-center py-12 w-full grid-cols-full">
+            <h2 class="text-2xl font-bold mb-2">No matching ideas found.</h2>
+            <p class="text-muted">Explore other categories or tags for more inspiration.</p>
         </div>
-    {% endif %}
+    {% endfor %}
+</div>
+
+{% if posts.has_other_pages %}
+    <div class="pagination-container mt-12 flex justify-center">
+        {% include "components/pagination.html" with page_obj=posts %}
+    </div>
+{% endif %}
+
+<style>
+    .listing-header {
+        border-bottom: 1px solid var(--border-color);
+        background-color: var(--secondary-background);
+        margin: -2rem -2rem 4rem -2rem;
+        padding: 4rem 2rem;
+    }
+
+    .header-content {
+        max-width: 800px;
+    }
+
+    .listing-subtitle {
+        display: block;
+        color: var(--primary-color);
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+    }
+
+    .listing-title {
+        font-size: 3.5rem;
+        font-weight: 900;
+        margin: 0;
+        line-height: 1;
+        letter-spacing: -2px;
+    }
+
+    .listing-description {
+        font-size: 1.15rem;
+        color: var(--muted-text-color);
+        font-weight: 500;
+        line-height: 1.6;
+    }
+
+    .mx-auto {
+        margin-left: auto;
+        margin-right: auto;
+    }
+</style>
 {% endblock %}

@@ -3,28 +3,90 @@
 {% block title %}Category: {{ category.name }} | {{ site_settings.site_name }}{% endblock %}
 
 {% block content %}
-    <h1>Category: {{ category.name }}</h1>
-    <p>{{ category.description }}</p>
-    <div class="post-grid">
-        {% for post in posts %}
-            <div class="post-card">
-                <h3><a href="/post/{{ post.slug }}/">{{ post.title }}</a></h3>
-                <p>{{ post.excerpt|truncatewords:20 }}</p>
-            </div>
-        {% empty %}
-            <p>No posts in this category.</p>
-        {% endfor %}
-    </div>
-
-    {% if is_paginated %}
-        <div class="pagination">
-            {% if page_obj.has_previous %}
-                <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
-            {% endif %}
-            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-            {% if page_obj.has_next %}
-                <a href="?page={{ page_obj.next_page_number }}">Next</a>
-            {% endif %}
+<header class="listing-header text-center py-12 mb-8">
+    <div class="header-content mx-auto">
+        <span class="listing-subtitle uppercase tracking-widest mb-2">Category Selection</span>
+        <h1 class="listing-title tracking-tighter">{{ category.name }}</h1>
+        {% if category.description %}
+            <p class="listing-description mt-4">{{ category.description }}</p>
+        {% endif %}
+        <div class="listing-stats mt-6 flex justify-center gap-6 text-sm font-bold uppercase text-muted">
+            <span>{{ posts.paginator.count|default:posts.count }} Ideas</span>
+            <span>•</span>
+            <span>Curated Weekly</span>
         </div>
-    {% endif %}
+    </div>
+</header>
+
+<div class="grid grid-cols-1 grid-cols-sm-2 grid-cols-md-3 grid-cols-lg-4 gap-8">
+    {% for post in posts %}
+        {% include "components/post_card.html" with post=post %}
+    {% empty %}
+        <div class="empty-state text-center py-12 w-full grid-cols-full">
+            <h2 class="text-2xl font-bold mb-2">No ideas found yet.</h2>
+            <p class="text-muted">Check back later for fresh inspiration in this category.</p>
+        </div>
+    {% endfor %}
+</div>
+
+{% if posts.has_other_pages %}
+    <div class="pagination-container mt-12 flex justify-center">
+        {% include "components/pagination.html" with page_obj=posts %}
+    </div>
+{% endif %}
+
+<style>
+    .listing-header {
+        border-bottom: 1px solid var(--border-color);
+        background-color: var(--secondary-background);
+        margin: -2rem -2rem 4rem -2rem;
+        padding: 4rem 2rem;
+    }
+
+    .header-content {
+        max-width: 800px;
+    }
+
+    .listing-subtitle {
+        display: block;
+        color: var(--primary-color);
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+    }
+
+    .listing-title {
+        font-size: 4rem;
+        font-weight: 900;
+        margin: 0;
+        line-height: 1;
+        letter-spacing: -3px;
+    }
+
+    .listing-description {
+        font-size: 1.25rem;
+        color: var(--muted-text-color);
+        font-weight: 500;
+        line-height: 1.6;
+    }
+
+    .text-muted {
+        color: var(--muted-text-color);
+    }
+
+    .mx-auto {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    @media (max-width: 1024px) {
+        .listing-title { font-size: 3rem; letter-spacing: -1.5px; }
+    }
+
+    @media (max-width: 640px) {
+        .listing-header { padding: 3rem 1rem; margin-bottom: 2rem; }
+        .listing-title { font-size: 2.25rem; letter-spacing: -1px; }
+        .listing-description { font-size: 1.1rem; }
+    }
+</style>
 {% endblock %}
